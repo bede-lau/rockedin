@@ -48,6 +48,30 @@ export interface SampleImage {
   src: string;
 }
 
+function SampleThumbnail({ src }: { src: string }) {
+  const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+
+  return (
+    <span className="sample-image-thumbnail" data-status={status}>
+      <Image
+        src={src}
+        alt=""
+        fill
+        sizes="(max-width: 800px) 42vw, 210px"
+        loading="eager"
+        onLoad={() => setStatus("ready")}
+        onError={() => setStatus("unavailable")}
+      />
+      {status === "loading" ? (
+        <LoaderCircle className="sample-thumbnail-spinner" aria-hidden="true" />
+      ) : null}
+      {status === "unavailable" ? (
+        <span className="sample-thumbnail-unavailable">Preview unavailable</span>
+      ) : null}
+    </span>
+  );
+}
+
 export function CameraCapture({
   busy,
   loadingStep,
@@ -58,6 +82,7 @@ export function CameraCapture({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const sampleDialogRef = useRef<HTMLDialogElement>(null);
   const sampleTriggerRef = useRef<HTMLButtonElement>(null);
+  const preparedSamplesRef = useRef(new Map<string, string>());
   const streamRef = useRef<MediaStream | null>(null);
   const [status, setStatus] = useState<CameraStatus>("initializing");
   const [selectedImage, setSelectedImage] = useState<string>();
@@ -193,16 +218,21 @@ export function CameraCapture({
     setSampleLoading(sample.src);
 
     try {
-      const response = await fetch(sample.src);
-      if (!response.ok) {
-        throw new Error("SAMPLE_IMAGE_UNAVAILABLE");
-      }
+      let preview = preparedSamplesRef.current.get(sample.src);
+      if (preview === undefined) {
+        const response = await fetch(sample.src);
+        if (!response.ok) {
+          throw new Error("SAMPLE_IMAGE_UNAVAILABLE");
+        }
 
-      const blob = await response.blob();
-      const file = new File([blob], sample.fileName, {
-        type: blob.type || sample.mimeType,
-      });
-      setSelectedImage(await compressImageFile(file));
+        const blob = await response.blob();
+        const file = new File([blob], sample.fileName, {
+          type: blob.type || sample.mimeType,
+        });
+        preview = await compressImageFile(file);
+        preparedSamplesRef.current.set(sample.src, preview);
+      }
+      setSelectedImage(preview);
       closeSamplePicker();
     } catch {
       setSampleError("Unable to load that sample image. Choose another.");
@@ -416,14 +446,7 @@ export function CameraCapture({
                 disabled={Boolean(sampleLoading)}
                 onClick={() => void handleSampleSelect(sample)}
               >
-                <span className="sample-image-thumbnail">
-                  <Image
-                    src={sample.src}
-                    alt=""
-                    fill
-                    sizes="(max-width: 800px) 42vw, 210px"
-                  />
-                </span>
+                <SampleThumbnail src={sample.src} />
                 <span className="sample-image-label">{sample.label}</span>
                 {sampleLoading === sample.src ? (
                   <LoaderCircle

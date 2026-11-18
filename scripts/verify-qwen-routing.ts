@@ -86,12 +86,14 @@ assert.equal(modelStudioUs.model, "qwen3.7-max");
 const openAi = resolveQwenConfig(
   {
     QWEN_PROVIDER: "openai",
-    OPENAI_API_KEY: "test-key",
+    OPENAI_API_KEY: " test-key ",
+    QWEN_API_KEY: "old-provider-key",
   },
   "scene",
 );
 assert.equal(openAi.provider, "openai");
-assert.equal(openAi.model, "gpt-5.6-luna");
+assert.equal(openAi.model, "gpt-6-luna");
+assert.equal(openAi.apiKey, "test-key");
 assert.equal(
   openAi.endpoint,
   "https://api.openai.com/v1/chat/completions",
@@ -109,6 +111,12 @@ const openAiReview = resolveQwenConfig(
 );
 assert.equal(openAiReview.provider, "openai");
 assert.equal(openAiReview.model, "gpt-5.6-luna");
+
+const openAiWithFallbackKey = resolveQwenConfig(
+  { QWEN_PROVIDER: "openai", QWEN_API_KEY: "fallback-key" },
+  "scene",
+);
+assert.equal(openAiWithFallbackKey.apiKey, "fallback-key");
 
 assert.throws(
   () => resolveQwenConfig({}, "scene"),

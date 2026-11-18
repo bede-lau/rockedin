@@ -510,7 +510,8 @@ button:disabled {
 
 .sample-image-thumbnail {
   position: relative;
-  display: block;
+  display: grid;
+  place-items: center;
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -520,6 +521,24 @@ button:disabled {
 
 .sample-image-thumbnail img {
   object-fit: cover;
+}
+
+.sample-image-thumbnail:not([data-status="ready"]) img {
+  visibility: hidden;
+}
+
+.sample-thumbnail-spinner {
+  width: 24px;
+  height: 24px;
+  color: var(--cobalt);
+  animation: sample-loading-spin 800ms linear infinite;
+}
+
+.sample-thumbnail-unavailable {
+  padding: 8px;
+  color: var(--charcoal);
+  font-size: 12px;
+  text-align: center;
 }
 
 .sample-image-label {
@@ -557,6 +576,13 @@ button:disabled {
 @keyframes sample-loading-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sample-thumbnail-spinner,
+  .sample-image-loading {
+    animation: none;
   }
 }
 

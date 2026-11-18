@@ -15,7 +15,7 @@
   <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-111111?style=flat-square&logo=typescript&logoColor=white"/>
   <img alt="Tailwind CSS 4.3" src="https://img.shields.io/badge/Tailwind-4.3-19c37d?style=flat-square&logo=tailwindcss&logoColor=white"/>
   <img alt="Zod 4.4" src="https://img.shields.io/badge/Zod-4.4-0b3d31?style=flat-square"/>
-  <img alt="Default model gpt-5.6-luna" src="https://img.shields.io/badge/default%20model-gpt--5.6--luna-111111?style=flat-square&logo=openai&logoColor=white"/>
+  <img alt="Default model gpt-6-luna" src="https://img.shields.io/badge/default%20model-gpt--6--luna-111111?style=flat-square&logo=openai&logoColor=white"/>
 </p>
 
 ---
@@ -112,7 +112,7 @@ The `main` branch has no committed screenshots of the interface; the portfolio g
   </tr>
 </table>
 
-Accepted sample types are `.jpg`, `.jpeg`, `.png`, and `.webp`. A numeric prefix is stripped from the label. Add a file, then rebuild.
+Accepted sample types are `.jpg`, `.jpeg`, `.png`, and `.webp`. A numeric prefix is stripped from the label. Add a file, then rebuild. The app uses a versioned URL for each photo so the browser can cache it across visits and fetch a fresh copy after the file changes.
 
 **On the page:** **Capture & Promote** grabs a camera frame. After a preview is selected the same button reads **Promote This Position**. **Upload Photo Instead** and **Sample Photos** join that same path. **Review My Human** runs the finale. **Test service** calls `/api/health`. **Reset Demo**, and the Shift+R shortcut, restore the seed after a confirm. The header icon toggles presentation mode through the Fullscreen API, and falls back to a CSS class if that call fails.
 
@@ -133,19 +133,19 @@ Open [http://localhost:3000](http://localhost:3000). The dashboard renders from 
 cp .env.example .env.local
 ```
 
-`.env.example` selects OpenAI, with `gpt-5.6-luna` for both the scene call and the review call:
+`.env.example` selects OpenAI, with `gpt-6-luna` for both the scene call and the review call:
 
 ```env
 QWEN_PROVIDER=openai
 OPENAI_API_KEY=
 QWEN_BASE_URL=https://api.openai.com/v1
-QWEN_SCENE_MODEL=gpt-5.6-luna
-QWEN_REVIEW_MODEL=gpt-5.6-luna
+QWEN_SCENE_MODEL=gpt-6-luna
+QWEN_REVIEW_MODEL=gpt-6-luna
 QWEN_JSON_MODE=response_format
 QWEN_SEND_THINKING_CONTROL=false
 ```
 
-Leave the key empty in git. The server reads `OPENAI_API_KEY`, or `MODELSCOPE_API_TOKEN` / `DASHSCOPE_API_KEY` / `QWEN_API_KEY` for the other tuples. Do not prefix any of them with `NEXT_PUBLIC_`. Provider, base URL, and credential are checked as one tuple. A generic `QWEN_API_KEY` is refused until `QWEN_PROVIDER` or an official `QWEN_BASE_URL` is set. Commented ModelScope and Model Studio blocks, including their default model ids, are in `.env.example`.
+Leave the key empty in git. The server reads `OPENAI_API_KEY`, or `MODELSCOPE_API_TOKEN` / `DASHSCOPE_API_KEY` / `QWEN_API_KEY` for the other tuples. Do not prefix any of them with `NEXT_PUBLIC_`. Provider, base URL, and credential are checked as one tuple. For OpenAI, the dedicated `OPENAI_API_KEY` takes priority over `QWEN_API_KEY`. A generic `QWEN_API_KEY` is refused until `QWEN_PROVIDER` or an official `QWEN_BASE_URL` is set. Commented ModelScope and Model Studio blocks, including their default model ids, are in `.env.example`.
 
 | URL | What |
 | --- | --- |
@@ -217,7 +217,7 @@ We'd rather be precise than impressive.
 | App | [Next.js](https://nextjs.org) 16.2.11, [React](https://react.dev) 19.2.4, React Compiler enabled in `next.config.ts` |
 | UI | [Tailwind CSS](https://tailwindcss.com) 4, classes in `src/app/globals.css`, [Lucide](https://lucide.dev) icons, [Geist](https://vercel.com/font) via `next/font` |
 | Contracts | [Zod](https://zod.dev) 4, [TypeScript](https://www.typescriptlang.org) 5.9 |
-| Models | OpenAI Chat Completions. The committed example uses `gpt-5.6-luna` for scene and review. Optional: ModelScope `Qwen-Ambassador/Qwen3.7-Plus` and `Qwen-Ambassador/Qwen3.7-Max`, or Alibaba Cloud Model Studio `qwen3.7-plus` and `qwen3.7-max` |
+| Models | OpenAI Chat Completions. The committed example uses `gpt-6-luna` for scene and review. Optional: ModelScope `Qwen-Ambassador/Qwen3.7-Plus` and `Qwen-Ambassador/Qwen3.7-Max`, or Alibaba Cloud Model Studio `qwen3.7-plus` and `qwen3.7-max` |
 | Samples | Four photos in `public/sample-images/` |
 
 <p align="center"><sub>Qwen Brainrot Hackathon · Next.js 16</sub></p>

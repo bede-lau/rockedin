@@ -1,4 +1,5 @@
-import { readdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { RockedInApp } from "@/components/RockedInApp";
 import type { SampleImage } from "@/components/CameraCapture";
@@ -51,12 +52,18 @@ async function getSampleImages(): Promise<SampleImage[]> {
         }),
       );
 
-    return files.map((file, index) => ({
-      fileName: file.fileName,
-      label: formatSampleLabel(file.fileName, index),
-      mimeType: SAMPLE_IMAGE_TYPES[file.extension],
-      src: `/sample-images/${encodeURIComponent(file.fileName)}`,
-    }));
+    return await Promise.all(
+      files.map(async (file, index) => {
+        const contents = await readFile(path.join(directory, file.fileName));
+        const version = createHash("sha256").update(contents).digest("hex").slice(0, 16);
+        return {
+          fileName: file.fileName,
+          label: formatSampleLabel(file.fileName, index),
+          mimeType: SAMPLE_IMAGE_TYPES[file.extension],
+          src: `/sample-images/${version}/${encodeURIComponent(file.fileName)}`,
+        };
+      }),
+    );
   } catch {
     return [];
   }

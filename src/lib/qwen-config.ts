@@ -6,7 +6,7 @@ const DEFAULT_MODELSCOPE_SCENE_MODEL = "Qwen-Ambassador/Qwen3.7-Plus";
 const DEFAULT_MODELSCOPE_REVIEW_MODEL = "Qwen-Ambassador/Qwen3.7-Max";
 const DEFAULT_MODEL_STUDIO_SCENE_MODEL = "qwen3.7-plus";
 const DEFAULT_MODEL_STUDIO_REVIEW_MODEL = "qwen3.7-max";
-const DEFAULT_OPENAI_MODEL = "gpt-5.6-luna";
+const DEFAULT_OPENAI_MODEL = "gpt-6-luna";
 const DEFAULT_SCENE_TIMEOUT_MS = 60_000;
 const DEFAULT_REVIEW_TIMEOUT_MS = 30_000;
 const DEFAULT_SCENE_MAX_OUTPUT_TOKENS = 2_048;
@@ -239,12 +239,12 @@ export function resolveQwenConfig(
   const provider = resolveProvider(environment, configuredBaseUrl);
   const baseUrl = resolveBaseUrl(environment, provider);
   const apiKey =
-    environment.QWEN_API_KEY ??
-    (provider === "modelscope"
-      ? environment.MODELSCOPE_API_TOKEN ?? environment.MODELSCOPE_API_KEY
-      : provider === "model_studio"
-        ? environment.DASHSCOPE_API_KEY
-        : environment.OPENAI_API_KEY);
+    provider === "openai"
+      ? environment.OPENAI_API_KEY?.trim() || environment.QWEN_API_KEY?.trim()
+      : environment.QWEN_API_KEY ??
+        (provider === "modelscope"
+          ? environment.MODELSCOPE_API_TOKEN ?? environment.MODELSCOPE_API_KEY
+          : environment.DASHSCOPE_API_KEY);
   const defaultSceneModel =
     provider === "modelscope"
       ? DEFAULT_MODELSCOPE_SCENE_MODEL
